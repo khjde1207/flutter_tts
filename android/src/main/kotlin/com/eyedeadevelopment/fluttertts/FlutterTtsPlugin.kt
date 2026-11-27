@@ -217,13 +217,13 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
     private val onInitListenerWithCallback: TextToSpeech.OnInitListener =
         TextToSpeech.OnInitListener { status ->
             // Handle pending method calls (sent while TTS was initializing)
-            synchronized(this@FlutterTtsPlugin) {
+            val calls = synchronized(this@FlutterTtsPlugin) {
                 ttsStatus = status
-                for (call in pendingMethodCalls) {
-                    call.run()
-                }
+                val calls = pendingMethodCalls.toList()
                 pendingMethodCalls.clear()
+                calls
             }
+            for (call in calls) call.run()
 
             if (status == TextToSpeech.SUCCESS) {
                 tts!!.setOnUtteranceProgressListener(utteranceProgressListener)
@@ -248,13 +248,13 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
     private val onInitListenerWithoutCallback: TextToSpeech.OnInitListener =
         TextToSpeech.OnInitListener { status ->
             // Handle pending method calls (sent while TTS was initializing)
-            synchronized(this@FlutterTtsPlugin) {
+            val calls = synchronized(this@FlutterTtsPlugin) {
                 ttsStatus = status
-                for (call in pendingMethodCalls) {
-                    call.run()
-                }
+                val calls = pendingMethodCalls.toList()
                 pendingMethodCalls.clear()
+                calls
             }
+            for (call in calls) call.run()
 
             if (status == TextToSpeech.SUCCESS) {
                 tts!!.setOnUtteranceProgressListener(utteranceProgressListener)
