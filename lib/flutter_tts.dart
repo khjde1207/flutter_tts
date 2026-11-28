@@ -452,6 +452,12 @@ class FlutterTts {
   /// [Future] which invokes the platform specific method for stop
   Future<dynamic> stop() async => await _channel.invokeMethod('stop');
 
+  /// Shuts down Android TextToSpeech and initializes a fresh engine.
+  /// Pass null to use the system default.
+  Future<void> restartAndroidEngine([String? engine]) async {
+    await _channel.invokeMethod('restartEngine', engine);
+  }
+
   Future<dynamic> reset() async {
     if (Platform.isIOS) {
       await _channel.invokeMethod('reset');
